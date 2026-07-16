@@ -1,0 +1,54 @@
+# ==============================================================================
+# .gitignore — TesteDockerQA
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# SEGREDOS / CONFIGURAÇÃO LOCAL (o motivo mais importante deste arquivo)
+# ------------------------------------------------------------------------------
+# O .env guarda o GIT_TOKEN e outras variáveis específicas da máquina de
+# cada QA. NUNCA deve ir para o repositório — cada pessoa gera o seu
+# localmente a partir do .env.example.
+.env
+.env.*
+!.env.example
+
+# ------------------------------------------------------------------------------
+# VISUAL STUDIO
+# ------------------------------------------------------------------------------
+# Pasta de cache/configuração local do IDE (a que estava commitada sem
+# querer). É gerada automaticamente sempre que o Visual Studio abre a
+# solution — não tem nada de código nela, só estado local da IDE.
+.vs/
+
+# Pastas de saída de build (compilação), geradas a cada build.
+bin/
+obj/
+
+# Arquivos de usuário (preferências pessoais do Visual Studio, específicas
+# de cada máquina — ex: qual projeto de inicialização estava selecionado).
+*.user
+*.suo
+
+# Caso alguém use Rider ou VS Code também
+.idea/
+.vscode/
+
+# ------------------------------------------------------------------------------
+# DOCKER
+# ------------------------------------------------------------------------------
+# Caso algum dia se gere um override local de compose (para testes pessoais
+# que não devem valer para todo mundo).
+docker-compose.override.yml
+
+# ------------------------------------------------------------------------------
+# LOGS E ARQUIVOS TEMPORÁRIOS
+# ------------------------------------------------------------------------------
+*.log
+*.tmp
+
+# ------------------------------------------------------------------------------
+# SISTEMA OPERACIONAL
+# ------------------------------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
