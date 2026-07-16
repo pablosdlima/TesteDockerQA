@@ -1,0 +1,30 @@
+﻿@page "/"
+@using System.Net.Http.Json
+@using System.Text.Json
+@inject IHttpClientFactory HttpClientFactory
+@rendermode InteractiveServer
+
+<h1>Teste Docker QA</h1>
+
+<button class="btn btn-primary" @onclick="ExecutarHello">Executar Hello World</button>
+
+@if (!string.IsNullOrEmpty(resultado))
+{
+    <p><strong>Resultado:</strong> @resultado</p>
+}
+
+@code {
+    private string? resultado;
+
+    private async Task ExecutarHello()
+    {
+        var client = HttpClientFactory.CreateClient("GraphqlService");
+
+        var payload = new { query = "mutation { executarHello }" };
+
+        var response = await client.PostAsJsonAsync("graphql", payload);
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        resultado = json.GetProperty("data").GetProperty("executarHello").GetString();
+    }
+}

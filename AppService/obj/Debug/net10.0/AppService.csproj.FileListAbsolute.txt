@@ -1,0 +1,17 @@
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\AppService.deps.json
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\AppService.dll
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\AppService.pdb
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\Repository.dll
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\Service.dll
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\Service.pdb
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\bin\Debug\net10.0\Repository.pdb
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.csproj.AssemblyReference.cache
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.AssemblyInfoInputs.cache
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.AssemblyInfo.cs
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.csproj.CoreCompileInputs.cache
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.csproj.Up2Date
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.dll
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\refint\AppService.dll
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\AppService.pdb
+C:\Users\Administrador\Desktop\Developer\Testando estrutura QA\TesteDockerQA\AppService\obj\Debug\net10.0\ref\AppService.dll

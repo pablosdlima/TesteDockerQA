@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="AppService/AppService.csproj" />
+  <Project Path="GraphqlService/GraphqlService.csproj" />
+  <Project Path="Integracao/Integracao.csproj" />
+  <Project Path="Repository/Repository.csproj" />
+  <Project Path="Service/Service.csproj" />
+  <Project Path="TesteDockerQA/TesteDockerQA.csproj" />
+</Solution>

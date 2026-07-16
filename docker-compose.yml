@@ -1,0 +1,179 @@
+# ==============================================================================
+# docker-compose.yml — QA Local Stack (TesteDockerQA)
+# ==============================================================================
+#
+# OBJETIVO
+# --------
+# Permitir que o QA suba, na própria máquina, os 3 projetos da aplicação
+# (Integracao, GraphqlService, Blazor) já compilados a partir de UMA branch
+# específica de PR — antes mesmo de subir para o ambiente de HML.
+#
+# Cada serviço abaixo NÃO usa o código local da máquina como fonte: o
+# Dockerfile de cada um faz um "git clone" do repositório, na branch
+# escolhida, DENTRO do próprio processo de build da imagem. Isso é o que
+# permite trocar de branch só mudando uma variável, sem precisar ter o
+# código baixado manualmente.
+#
+# POR QUE UMA BRANCH SÓ (e não uma por serviço)
+# -----------------------------------------------
+# Os 3 projetos vivem na MESMA solution/repositório Git. Como uma PR pode
+# alterar vários projetos ao mesmo tempo (ex: mexer no GraphqlService e no
+# AppService juntos, na mesma branch), não faz sentido pedir uma branch
+# diferente por serviço — o QA só precisa saber "qual branch estou
+# testando", e os 3 containers clonam essa mesma branch do mesmo repo.
+#
+# COMO RODAR
+# ----------
+#   docker compose --env-file .env up --build -d
+#
+# As variáveis usadas neste arquivo (${REPO_URL}, ${BRANCH}, etc.) vêm de
+# um arquivo .env gerado pelo script subir-ambiente.ps1 — não são fixas
+# aqui de propósito, para que o mesmo compose sirva para qualquer branch.
+#
+# ==============================================================================
+
+services:
+
+  # ============================================================================
+  # SERVIÇO 1: INTEGRACAO
+  # ----------------------------------------------------------------------------
+  # Simula a API de integração com sistemas terceiros. É a "ponta" da cadeia:
+  # não depende de nenhum outro serviço deste compose, por isso é o primeiro
+  # a subir.
+  # ============================================================================
+  integracao:
+
+    # A tag da imagem inclui o nome da branch (já "sanitizado", sem barras),
+    # assim dá para ver no `docker images` exatamente qual branch está rodando
+    # e o Docker reaproveita a imagem em cache se a mesma branch for pedida
+    # de novo sem mudanças.
+    image: integracao:${BRANCH_SLUG}
+
+    build:
+      # Contexto de build: pasta a partir da qual o Docker enxerga arquivos.
+      # Aqui é só onde o Dockerfile está localizado; como o Dockerfile clona
+      # o código do Git, o conteúdo local desta pasta quase não é usado.
+      context: .
+      dockerfile: Integracao/Dockerfile
+
+      # "args" são valores injetados DURANTE o build da imagem (não em tempo
+      # de execução). É assim que a branch chega até o "git clone" dentro
+      # do Dockerfile. Repara que os 3 serviços recebem o MESMO ${REPO_URL}
+      # e a MESMA ${BRANCH} — é a mesma solution clonada 3 vezes, uma por
+      # container, cada um usando só a pasta do seu próprio projeto.
+      args:
+        REPO_URL: ${REPO_URL}    # URL do repositório Git (mesma para os 3 serviços)
+        BRANCH: ${BRANCH}        # Nome real da branch (ex: feature/PR-123)
+        GIT_TOKEN: ${GIT_TOKEN}  # Token de acesso, já que o repo é privado
+
+    # Mapeamento de porta: <porta na sua máquina>:<porta dentro do container>.
+    # A aplicação sempre escuta em 8080 DENTRO do container (fixo no
+    # Dockerfile); aqui só decidimos por qual porta ela fica visível fora.
+    ports:
+      - "5050:8080"
+
+    # Todos os serviços entram na mesma rede interna (definida no final do
+    # arquivo). Isso permite que eles se enxerguem pelo NOME DO SERVIÇO
+    # (ex: "integracao"), como se fosse um hostname — sem isso, um container
+    # não consegue chamar o outro.
+    networks:
+      - qa_net
+
+
+  # ============================================================================
+  # SERVIÇO 2: GRAPHQL-SERVICE
+  # ----------------------------------------------------------------------------
+  # Camada que recebe a mutation do Blazor, orquestra a chamada até
+  # AppService -> Service -> Repository, e também chama a Integração.
+  # Por depender da Integração, só deve subir depois dela (ver depends_on).
+  # ============================================================================
+  graphql-service:
+
+    image: graphqlservice:${BRANCH_SLUG}
+
+    build:
+      context: .
+      dockerfile: GraphqlService/Dockerfile
+      args:
+        REPO_URL: ${REPO_URL}
+        BRANCH: ${BRANCH}
+        GIT_TOKEN: ${GIT_TOKEN}
+
+    # "environment" define variáveis de ambiente em TEMPO DE EXECUÇÃO
+    # (diferente de "args", que é só durante o build). É assim que
+    # sobrescrevemos, sem precisar rebuildar a imagem, para onde o
+    # GraphqlService deve apontar a chamada de integração.
+    #
+    # Repara que o valor NÃO é "localhost" — dentro da rede do compose,
+    # "integracao" é o hostname que resolve para o container do serviço
+    # acima. É a mesma ideia de DNS interno.
+    #
+    # O "__" (duplo underscore) é a convenção do ASP.NET Core para mapear
+    # variável de ambiente em configuração hierárquica: a variável
+    # "Integracao__BaseUrl" equivale a Configuration["Integracao:BaseUrl"]
+    # dentro do código C#.
+    environment:
+      Integracao__BaseUrl: "http://integracao:8080"
+
+    ports:
+      - "5100:8080"
+
+    # Garante que o container "integracao" seja iniciado ANTES deste.
+    # Atenção: isso controla apenas ORDEM DE INÍCIO do container, não
+    # espera a aplicação .NET terminar de subir de verdade lá dentro.
+    # Para esse hello world simples não costuma dar problema, mas em
+    # cenários reais (bancos de dados demorando a aceitar conexão, por
+    # exemplo) pode ser necessário um healthcheck mais robusto.
+    depends_on:
+      - integracao
+
+    networks:
+      - qa_net
+
+
+  # ============================================================================
+  # SERVIÇO 3: BLAZOR-APP
+  # ----------------------------------------------------------------------------
+  # Interface que o QA efetivamente abre no navegador. Depende do
+  # GraphqlService para funcionar (é para lá que envia a mutation).
+  # ============================================================================
+  blazor-app:
+
+    image: blazor-app:${BRANCH_SLUG}
+
+    build:
+      context: .
+      dockerfile: TesteDockerQA/Dockerfile
+      args:
+        REPO_URL: ${REPO_URL}
+        BRANCH: ${BRANCH}
+        GIT_TOKEN: ${GIT_TOKEN}
+
+    # Mesmo princípio da variável do GraphqlService acima: o Blazor não
+    # aponta para "localhost", e sim para o nome do serviço do
+    # GraphqlService dentro da rede do compose.
+    environment:
+      GraphqlService__BaseUrl: "http://graphql-service:8080"
+
+    # Porta que o QA de fato acessa no navegador: http://localhost:5200
+    ports:
+      - "5200:8080"
+
+    depends_on:
+      - graphql-service
+
+    networks:
+      - qa_net
+
+
+# ==============================================================================
+# REDE INTERNA
+# ------------------------------------------------------------------------------
+# Cria uma rede Docker isolada só para estes 3 containers. Dentro dela, cada
+# container consegue chamar os outros pelo nome do serviço (ex: "integracao",
+# "graphql-service") como se fosse um endereço de rede — é o mecanismo que
+# substitui o "localhost" que usávamos nos testes locais fora do Docker.
+# ==============================================================================
+networks:
+  qa_net:
+    driver: bridge

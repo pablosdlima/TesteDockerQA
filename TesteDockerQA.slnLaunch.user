@@ -1,0 +1,19 @@
+[
+  {
+    "Name": "Novo Perfil",
+    "Projects": [
+      {
+        "Path": "TesteDockerQA\\TesteDockerQA.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "GraphqlService\\GraphqlService.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Integracao\\Integracao.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
